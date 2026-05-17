@@ -205,4 +205,4 @@ MIT — do whatever you want with it.
 
 ---
 
-*Made by [Tanishq96sage](https://github.com/Tanishq96sage)*
+*Made by [PeakshitKaajla](https://github.com/PeakshitKaajla)*
