@@ -6,7 +6,7 @@
 class VM
 {
 public:
-    void run(const std::vector<uint8_t> &bytecode);
+    void run(const std::vector<uint8_t> &bytecode, bool resetGlobals = true);
 
 private:
     std::vector<int32_t> m_stack;

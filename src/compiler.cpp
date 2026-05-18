@@ -39,11 +39,13 @@ int Compiler::getSlot(const std::string &name)
     return slot;
 }
 
-std::vector<uint8_t> Compiler::compile(const Program &program)
+std::vector<uint8_t> Compiler::compile(const Program &program, bool resetState)
 {
     m_code.clear();
-    m_variables.clear();
-    m_nextSlot = 0;
+    if (resetState) {
+        m_variables.clear();
+        m_nextSlot = 0;
+    }
     for (auto &stmt : program.statements)
         compileNode(stmt.get());
     emit(OpCode::HALT);

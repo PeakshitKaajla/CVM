@@ -56,10 +56,10 @@ void runREPL()
 {
     std::cout << "CVM++ | Type 'exit' to quit, 'reset' to clear.\n\n";
 
-    std::string history;
+    Compiler compiler;
+    VM vm;
     std::string pending;
     int braces = 0;
-    int oldPrintCount = 0;
 
     while (true)
     {
@@ -77,8 +77,8 @@ void runREPL()
 
         if (braces == 0 && line == "reset")
         {
-            history.clear();
-            oldPrintCount = 0;
+            compiler = Compiler(); // Reset compiler variables
+            vm = VM(); // Reset VM globals
             std::cout << "(cleared)\n";
             continue;
         }
@@ -87,65 +87,30 @@ void runREPL()
 
         for (char c : line)
         {
-            if (c == '{')
-                braces++;
-            if (c == '}')
-                braces--;
+            if (c == '{') braces++;
+            if (c == '}') braces--;
         }
 
         if (braces > 0)
             continue;
         braces = 0;
-        if (pending.empty())
-            continue;
 
-        std::string fullSource = history + pending;
+        if (pending.empty() || pending.find_first_not_of(" \t\n\r") == std::string::npos)
+        {
+            pending.clear();
+            continue;
+        }
 
         try
         {
-            Lexer lexer(fullSource);
+            Lexer lexer(pending);
             auto tokens = lexer.tokenize();
 
             Parser parser(tokens);
             auto ast = parser.parse();
 
-            Compiler compiler;
-            auto bytecode = compiler.compile(*ast);
-
-            int totalPrints = 0;
-            for (size_t i = 0; i < bytecode.size(); i++)
-            {
-                if (static_cast<OpCode>(bytecode[i]) == OpCode::PRINT)
-                    totalPrints++;
-                auto op = static_cast<OpCode>(bytecode[i]);
-                if (op == OpCode::CONST_INT)
-                    i += 4;
-                else if (op == OpCode::LOAD || op == OpCode::STORE ||
-                         op == OpCode::JUMP || op == OpCode::JUMP_IF_FALSE)
-                    i += 2;
-            }
-
-            std::ostringstream capture;
-            auto *oldBuf = std::cout.rdbuf(capture.rdbuf());
-
-            VM vm;
-            vm.run(bytecode);
-
-            std::cout.rdbuf(oldBuf);
-
-            std::string allOutput = capture.str();
-            std::istringstream outputStream(allOutput);
-            std::string outputLine;
-            int lineNum = 0;
-            while (std::getline(outputStream, outputLine))
-            {
-                if (lineNum >= oldPrintCount)
-                    std::cout << outputLine << "\n";
-                lineNum++;
-            }
-
-            history = fullSource;
-            oldPrintCount = totalPrints;
+            auto bytecode = compiler.compile(*ast, false); // Compile new AST, keep variables
+            vm.run(bytecode, false); // Run new bytecode, keep globals
         }
         catch (const std::exception &e)
         {

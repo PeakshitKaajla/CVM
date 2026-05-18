@@ -31,11 +31,15 @@ int32_t VM::read32(const std::vector<uint8_t> &code)
     return r;
 }
 
-void VM::run(const std::vector<uint8_t> &bytecode)
+void VM::run(const std::vector<uint8_t> &bytecode, bool resetGlobals)
 {
     m_ip = 0;
     m_stack.clear();
-    m_globals.resize(256, 0);
+    if (resetGlobals) {
+        m_globals.assign(256, 0);
+    } else {
+        if (m_globals.size() < 256) m_globals.resize(256, 0);
+    }
 
     while (m_ip < bytecode.size())
     {

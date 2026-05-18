@@ -33,7 +33,7 @@ enum class OpCode : uint8_t
 class Compiler
 {
 public:
-    std::vector<uint8_t> compile(const Program &program);
+    std::vector<uint8_t> compile(const Program &program, bool resetState = true);
     static std::string disassemble(const std::vector<uint8_t> &code);
 
 private:
